@@ -1,0 +1,52 @@
+﻿@page "/prohlizec-modelu"
+@using BlazorServerAplikace.Data
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject IJSRuntime JS
+@rendermode InteractiveServer
+
+<h3>3D Prohlížeč (Babylon.js)</h3>
+
+<div class="row">
+    <div class="col-md-4">
+        <h5>Dostupné modely</h5>
+        <div class="list-group">
+            @foreach (var model in modely)
+            {
+                <button class="list-group-item list-group-item-action" 
+                        @onclick="() => ZobrazitModel(model.BlobUrl)">
+                    @model.Nazev
+                </button>
+            }
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <canvas id="renderCanvas" style="width: 100%; height: 500px; touch-action: none;"></canvas>
+    </div>
+</div>
+
+@code {
+    private List<StlModel> modely = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = await DbFactory.CreateDbContextAsync();
+        modely = await context.StlModely.ToListAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Inicializace plátna až po prvním vykreslení HTML
+            await JS.InvokeVoidAsync("babylonApp.initScena", "renderCanvas");
+        }
+    }
+
+    private async Task ZobrazitModel(string url)
+    {
+        // Předání URL z databáze přímo do Babylon.js
+        await JS.InvokeVoidAsync("babylonApp.nactiStlModel", url);
+    }
+}
