@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BlazorServerAplikace.Services;
 
+Console.WriteLine(" !  !  ! jsme na službě AssetStorageService ");
+/*
 public class AssetStorageService
 {
     private readonly BlobContainerClient _containerClient;
@@ -93,3 +95,4 @@ public class AssetStorageService
         }
     }
 }
+*/
